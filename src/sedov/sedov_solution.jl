@@ -71,7 +71,8 @@ function get_sedov_solution(r::Vector{<:Real}, par::SedovParameters, fit::SedovF
 
     xs = par.rho_s/par.rho_out
 
-    mach = vₛ/par.cs_out
+    # shock Mach number: shock speed over the ambient sound speed
+    mach = R_s_dot_analytic(par, fit) / par.cs_out
 
     return SedovSolution(r, v, rho, P, U, rₛ, vₛ, xs, mach, fit.alpha)
 end
@@ -90,7 +91,7 @@ end
 function get_sedov_data_from_gadget(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
                                       CRs=false, Nbins::Int64=0)
 
-    h = head_to_obj(fi)
+    h = read_header(fi)
 
     t = h.time
     m = h.massarr[1]
@@ -195,12 +196,12 @@ end
 function get_sedov_data_from_arepo(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
                                       CRs=false, Nbins::Int64=0)
 
-    h = head_to_obj(fi)
+    h = read_header(fi)
 
     t = h.time
     m = h.massarr[1]
 
-    x = read_block_by_name(fi, "POS", parttype=0)
+    x = read_block(fi, "POS", parttype=0)
 
     r = @. sqrt( (x[1,:] - blast_center[1])^2 +
                  (x[2,:] - blast_center[2])^2 +
@@ -210,24 +211,24 @@ function get_sedov_data_from_arepo(fi::String, blast_center::Vector{Float64}=[3.
 
     r = Float32.(r[k])
 
-    v = read_block_by_name(fi, "VEL", parttype=0)[:,k]
+    v = read_block(fi, "VEL", parttype=0)[:,k]
 
     vr = @. sqrt( v[1,:]^2 + v[2,:]^2 + v[3,:]^2 )
 
-    rho = read_block_by_name(fi, "RHO", parttype=0)[k]
+    rho = read_block(fi, "RHO", parttype=0)[k]
 
-    U = read_block_by_name(fi, "U", parttype=0)[k]
+    U = read_block(fi, "U", parttype=0)[k]
 
-    hsml = read_block_by_name(fi, "HSML", parttype=0)[k]
+    hsml = read_block(fi, "HSML", parttype=0)[k]
 
     try
-        mach = read_block_by_name(fi, "MACH", parttype=0)[k]
+        mach = read_block(fi, "MACH", parttype=0)[k]
     catch
         mach = zeros(Float32, length(U))
     end
 
     if CRs
-        CRpP = read_block_by_name(fi, "CRpP", parttype=0)[k]
+        CRpP = read_block(fi, "CRpP", parttype=0)[k]
         Ecr = @. CRpP/(1.0/3.0 * rho)
         γ = 7.0/5.0
     else

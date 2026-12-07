@@ -40,7 +40,7 @@ struct SedovData
         rho_out = mean( rho[ firstbin:end ])
         P_out   = mean( P[ firstbin:end ] )
 
-        cs_out  = sqrt( 5.0/3.0 * P_out/rho_out)
+        cs_out  = sqrt( γ * P_out/rho_out)
 
         rho_s = rho_out * ( γ + 1.0 )/( γ - 1.0 )
 
@@ -90,15 +90,15 @@ end
 
 struct SedovSolution
 
-    r::Vector{Float32}
-    vr::Vector{Float64}
-    rho::Vector{Float64}
-    P::Vector{Float64}
-    U::Vector{Float64}
-    r_shock::Float64
-    v_shock::Float64
-    xs::Float64
-    mach::Float64
-    alpha::Float64
+    r::Vector{Float32}      # radii
+    vr::Vector{Float64}     # radial velocity
+    rho::Vector{Float64}    # density
+    P::Vector{Float64}      # pressure
+    U::Vector{Float64}      # specific internal energy
+    r_shock::Float64        # shock radius
+    v_shock::Float64        # gas velocity behind the shock
+    xs::Float64             # shock compression ratio
+    mach::Float64           # shock speed over the ambient sound speed
+    alpha::Float64          # energy constant, E = α ρ R^(ndim+2) / t²
 
 end

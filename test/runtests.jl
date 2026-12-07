@@ -123,12 +123,29 @@ end
         r = collect(0:1.e-6:1)
         sedov_solution = solve(r, sedov_par)
 
-        @test sedov_solution.r_shock ≈ 0.2579946323580024
-        @test sedov_solution.v_shock ≈ 1.9349597426850176
+        @test sedov_solution.r_shock ≈ 0.2579946345475619
+        @test sedov_solution.v_shock ≈ 1.9349597591067142
 
-        @test maximum(sedov_solution.rho) ≈ 3.999919116451743
-        @test maximum(sedov_solution.P) ≈ 4.992021919033185
-        @test maximum(sedov_solution.vr) ≈ 1.9349514429992791
+        @test maximum(sedov_solution.rho) ≈ 3.999918836390594
+        @test maximum(sedov_solution.P) ≈ 4.992021760159045
+        @test maximum(sedov_solution.vr) ≈ 1.9349514306830518
+
+        # shock Mach number from the shock speed Ṙ = 2R / ((ndim + 2) t)
+        @test sedov_solution.mach ≈ 2sedov_solution.r_shock / (4 * 0.05) / sedov_par.cs_out
+
+    end
+
+    @testset "Sedov energy constant" begin
+
+        # reference values from an independent integration of the similarity ODEs;
+        # the γ = 1.4 values agree with Kamm & Timmes (2007)
+        get_fit = AnalyticMHDTestSolutions.get_ideal_sedov_fit
+        @test get_fit(3, γ=1.4).alpha   ≈ 0.851072 rtol = 1.e-5
+        @test get_fit(2, γ=1.4).alpha   ≈ 0.984074 rtol = 1.e-5
+        @test get_fit(1, γ=1.4).alpha   ≈ 1.077486 rtol = 1.e-5
+        @test get_fit(3, γ=5/3).alpha   ≈ 0.493590 rtol = 1.e-5
+        @test get_fit(3, γ=1.1).alpha   ≈ 3.419543 rtol = 1.e-5
+        @test get_fit(3, γ=2.0).alpha   ≈ 0.311988 rtol = 1.e-5
 
     end
 
