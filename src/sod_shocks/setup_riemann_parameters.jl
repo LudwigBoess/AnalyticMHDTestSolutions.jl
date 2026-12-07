@@ -46,21 +46,15 @@ function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # densi
                             verbose::Bool=false)
 
 
-    # Error handling
-    if (Pl == 0.0 && Ul == 0.0)
-        if Mach == 0.0 && dsa_model != -1
-            error("Both Ul and Pl are zero! Plase supply initital pressure values.")
-        else
-            Pl = solvePlfromMach(ρl, ρr, Pr, M, γ)
-            Ul = P_to_U(Pl, rhol)
-        end
-    end # error handling
+    seed_crs = (P_cr_l != 0.0 || P_cr_r != 0.0 || E_cr_l != 0.0 || E_cr_r != 0.0)
 
+    # only the pure hydro solver can set up the left state from a Mach number
+    if Pl == 0.0 && Ul == 0.0 && (Mach == 0.0 || dsa_model != -1 || seed_crs)
+        error("Both Ul and Pl are zero! Please supply initial pressure values.")
+    end
 
     # pure hydro case -> no pre-existing CRs and no DSA model selected
-    if ( (P_cr_l == 0.0 && P_cr_r == 0.0) ||
-         (E_cr_l == 0.0 && E_cr_r == 0.0) ) &&
-         dsa_model == -1
+    if !seed_crs && dsa_model == -1
 
          if verbose
              @info "Setting up parameters for pure hydro Sod-shock."
@@ -78,8 +72,7 @@ function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # densi
             @info "Setting up parameters for Sod-shock with CR acceleration."
         end
 
-        if ( (P_cr_l == 0.0 && P_cr_r == 0.0) &&
-             (E_cr_l == 0.0 && E_cr_r == 0.0) )
+        if !seed_crs
 
             if verbose
                 @info "No seed CRs."
@@ -97,7 +90,6 @@ function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # densi
                 @info "With seed CRs."
             end
 
-            #error("Sod shock with seed CRs not implemented yet!")
             return SodCRParameters_withCRs(rhol=rhol, rhor=rhor,
                                            Pl=Pl, Pr=Pr, Ul=Ul, Ur=Ur,
                                            P_cr_l=P_cr_l, P_cr_r=P_cr_r,
@@ -109,23 +101,17 @@ function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # densi
         end #
     end # dsa_model != -1
 
-    if ( (P_cr_l != 0.0 && P_cr_r != 0.0) ||
-         (E_cr_l != 0.0 && E_cr_r != 0.0) ) &&
-         dsa_model == -1
+    # pre-existing CRs without CR acceleration
+    if verbose
+        @info "Setting up parameters for multicomponent shock without CR acceleration."
+    end
 
-         if verbose
-             @info "Setting up parameters for multicomponent shock without CR acceleration."
-         end
-
-         #error("Multicomponent fluid shock not implemented yet!")
-         return SodCRParameters_withCRs(rhol=rhol, rhor=rhor, Pl=Pl, Pr=Pr,
-                                         Ul=Ul, Ur=Ur, P_cr_l=P_cr_l, P_cr_r=P_cr_r,
-                                         E_cr_l=E_cr_l, E_cr_r=E_cr_r,
-                                         Mach=Mach, t=t, x_contact=x_contact,
-                                         Pe_ratio=Pe_ratio, γ_th=γ_th, γ_cr=γ_cr,
-                                         dsa_model=dsa_model)
-
-    end # Seed CRs without acc
+    return SodCRParameters_withCRs(rhol=rhol, rhor=rhor, Pl=Pl, Pr=Pr,
+                                   Ul=Ul, Ur=Ur, P_cr_l=P_cr_l, P_cr_r=P_cr_r,
+                                   E_cr_l=E_cr_l, E_cr_r=E_cr_r,
+                                   Mach=Mach, t=t, x_contact=x_contact,
+                                   Pe_ratio=Pe_ratio, γ_th=γ_th, γ_cr=γ_cr,
+                                   dsa_model=-1)
 
 end # RiemannParameters
 

@@ -47,7 +47,7 @@ module AnalyticMHDTestSolutions
     """
         solve(x::Array{Float,1}, par::SodCRParameters_withCRs)
 
-    Solves a Sod shock with cosmic ray acceleration without a pre-existing CR component.
+    Solves a Sod shock with a pre-existing CR component, with or without cosmic ray acceleration.
     """
     solve(x::Array{Float64,1}, par::SodCRParameters_withCRs) = solveSodShockCR_withPrepopulation(x, par=par)
     solve(x::Array{Float32,1}, par::SodCRParameters_withCRs) = solveSodShockCR_withPrepopulation(Float64.(x), par=par)

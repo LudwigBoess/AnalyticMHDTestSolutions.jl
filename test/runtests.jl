@@ -45,6 +45,64 @@ using AnalyticMHDTestSolutions, Test
 
     end
 
+    @testset "Riemann CR-Shock with seed CRs" begin
+
+        # Pfrommer+17, MNRAS 465, 4500, Table 1: P_cr/P_th = 2 left, 1 right
+        Pth_l = 51.516 / 3
+        x = collect(0.0:0.5:10.0)
+
+        # without CR acceleration
+        par = RiemannParameters(Pl=Pth_l, Pr=0.05, P_cr_l=2Pth_l, P_cr_r=0.05,
+                                Mach=10.0, t=0.35, x_contact=5.0)
+        @test par isa AnalyticMHDTestSolutions.SodCRParameters_withCRs
+        sol = solve(x, par)
+        @test round(sol.xs, digits=2)   == 3.90
+        @test round(sol.Mach, digits=2) == 10.00
+        @test sol.xs      ≈ 3.900106738177547  rtol = 1.e-8
+        @test sol.rho3    ≈ 0.3456414022857202 rtol = 1.e-8
+        @test sol.P34_tot ≈ 11.25400699332839  rtol = 1.e-8
+        @test sol.P3_cr   ≈ 8.330771450481901  rtol = 1.e-8
+        @test sol.P4_cr   ≈ 0.05 * sol.xs^(4 / 3) rtol = 1.e-12
+        # rarefaction fan
+        @test sol.rho[7]  ≈ 0.7529734011868291 rtol = 1.e-8
+        @test sol.v[7]    ≈ 2.3694876795192483 rtol = 1.e-8
+
+        # with CR acceleration, ζ ≈ 0.5
+        par = RiemannParameters(Pl=Pth_l, Pr=0.05, P_cr_l=2Pth_l, P_cr_r=0.05,
+                                Mach=10.0, t=0.35, x_contact=5.0, dsa_model=4)
+        sol = solve(x, par)
+        @test round(sol.xs, digits=2)   == 4.78
+        @test round(sol.Mach, digits=2) == 9.56
+        @test sol.xs    ≈ 4.7802709088892    rtol = 1.e-8
+        @test sol.P4_cr ≈ 3.6883491829437434 rtol = 1.e-8
+
+        # jump conditions in the shock frame and injected fraction of the dissipated energy
+        γt, γc = par.γ_th, par.γ_cr
+        w1, w2 = sol.vs, sol.vs - sol.v34
+        P1, P2 = par.Pr + par.P_cr_r, sol.P4_th + sol.P4_cr
+        ε1 = par.Pr / (γt - 1) + par.P_cr_r / (γc - 1)
+        ε2 = sol.P4_th / (γt - 1) + sol.P4_cr / (γc - 1)
+        @test par.rhor * w1 ≈ sol.rho4 * w2 rtol = 1.e-12
+        @test par.rhor * w1^2 + P1 ≈ sol.rho4 * w2^2 + P2 rtol = 1.e-12
+        @test w1 * (0.5par.rhor * w1^2 + ε1 + P1) ≈ w2 * (0.5sol.rho4 * w2^2 + ε2 + P2) rtol = 1.e-12
+        ε_inj  = (sol.P4_cr - par.P_cr_r * sol.xs^γc) / (γc - 1)
+        ε_diss = ε2 - par.Pr / (γt - 1) * sol.xs^γt - par.P_cr_r / (γc - 1) * sol.xs^γc
+        @test ε_inj / ε_diss ≈ par.ζ rtol = 1.e-12
+
+        # seeds on one side only, or given as specific energy
+        @test RiemannParameters(Pl=Pth_l, Pr=0.05, P_cr_l=1.0, t=0.35) isa AnalyticMHDTestSolutions.SodCRParameters_withCRs
+        @test RiemannParameters(Pl=Pth_l, Pr=0.05, E_cr_r=0.5, t=0.35) isa AnalyticMHDTestSolutions.SodCRParameters_withCRs
+
+        # no CRs and no acceleration reduces to the pure hydro solution (Toro test 1)
+        par = AnalyticMHDTestSolutions.SodCRParameters_withCRs(Pl=1.0, Pr=0.1, t=0.2, γ_th=1.4)
+        sol = solve([70.0], par)
+        @test sol.P34_tot ≈ 0.30313 atol = 1.e-5
+        @test sol.v34     ≈ 0.92745 atol = 1.e-5
+        @test sol.rho3    ≈ 0.42632 atol = 1.e-5
+        @test sol.rho4    ≈ 0.26557 atol = 1.e-5
+
+    end
+
 end
 
 @testset "Sedov" begin
