@@ -137,8 +137,7 @@ end
 
     @testset "Sedov energy constant" begin
 
-        # reference values from an independent integration of the similarity ODEs;
-        # the γ = 1.4 values agree with Kamm & Timmes (2007)
+        # reference values from an independent integration of the similarity ODEs
         get_fit = AnalyticMHDTestSolutions.get_ideal_sedov_fit
         @test get_fit(3, γ=1.4).alpha   ≈ 0.851072 rtol = 1.e-5
         @test get_fit(2, γ=1.4).alpha   ≈ 0.984074 rtol = 1.e-5

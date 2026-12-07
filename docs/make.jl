@@ -1,10 +1,10 @@
 using Documenter
-using GadgetIO
+using AnalyticMHDTestSolutions
 
 makedocs(
     sitename = "AnalyticMHDTestSolutions.jl",
     format = Documenter.HTML(),
-    modules = [GadgetIO],
+    modules = [AnalyticMHDTestSolutions],
     pages = [
             "Table of Contents" => "index.md",
             "Install"           => "install.md",

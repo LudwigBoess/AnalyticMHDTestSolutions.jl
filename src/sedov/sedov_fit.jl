@@ -114,6 +114,13 @@ end
 
 
 
+"""
+    get_ideal_sedov_fit(ndim::Integer=3; γ::Real=5.0/3.0)
+
+Similarity solution of the Sedov-Taylor blast wave in a uniform medium for `ndim` = 1, 2, 3
+from the closed-form solution of Book (1991) in the formulation of Kamm & Timmes (2007),
+tabulated on 100 000 points, and its energy constant α in `E = α ρ R^(ndim+2) / t²`.
+"""
 function get_ideal_sedov_fit(ndim::Integer=3; γ::Real=5.0/3.0)
 
     ω = zeros(4)

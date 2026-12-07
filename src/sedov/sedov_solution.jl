@@ -49,6 +49,12 @@ end
 
 
 
+"""
+    get_sedov_solution(r::Vector{<:Real}, par::SedovParameters, fit::SedovFit)
+
+Evaluate the similarity solution `fit` for the parameters `par` at the radii `r`. Outside the
+shock the gas is at rest with the background density and pressure.
+"""
 function get_sedov_solution(r::Vector{<:Real}, par::SedovParameters, fit::SedovFit)
 
     N   = length(r)
@@ -77,6 +83,11 @@ function get_sedov_solution(r::Vector{<:Real}, par::SedovParameters, fit::SedovF
     return SedovSolution(r, v, rho, P, U, rₛ, vₛ, xs, mach, fit.alpha)
 end
 
+"""
+    solve(r::Vector{<:Real}, sedov_par::SedovParameters)
+
+Sedov-Taylor solution at the radii `r`, see [`SedovSolution`](@ref).
+"""
 function solve(r::Vector{<:Real}, sedov_par::SedovParameters)
 
 
@@ -88,6 +99,16 @@ function solve(r::Vector{<:Real}, sedov_par::SedovParameters)
 
 end
 
+"""
+    get_sedov_data_from_gadget(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
+                               CRs=false, Nbins::Int64=0)
+
+Read the gas particles of the Gadget snapshot `fi` into a [`SedovData`](@ref) object, sorted by
+the distance from `blast_center`. Reads the blocks `POS`, `VEL`, `RHO`, `U`, `HSML` and, if
+present, `MACH`; with `CRs = true` also `CRpP`, and the gas is then treated with γ = 7/5.
+The particle mass is taken from the header mass table. `Nbins > 0` averages the particles in
+`Nbins` radial bins of equal width; empty bins are dropped.
+"""
 function get_sedov_data_from_gadget(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
                                       CRs=false, Nbins::Int64=0)
 
@@ -193,6 +214,12 @@ function get_sedov_data_from_gadget(fi::String, blast_center::Vector{Float64}=[3
 
 end
 
+"""
+    get_sedov_data_from_arepo(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
+                              CRs=false, Nbins::Int64=0)
+
+Same as [`get_sedov_data_from_gadget`](@ref) for Arepo snapshots.
+"""
 function get_sedov_data_from_arepo(fi::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
                                       CRs=false, Nbins::Int64=0)
 
@@ -299,6 +326,15 @@ function get_sedov_data_from_arepo(fi::String, blast_center::Vector{Float64}=[3.
 
 end
 
+"""
+    get_sedov_solution_from_gadget(filename::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
+                                   CRs::Bool=false, Nbins::Int64=0, Ndim::Int64=3)
+
+Read a Sedov snapshot with [`get_sedov_data_from_gadget`](@ref) and return it together with the
+analytic solution at the particle (or bin) radii, `(data::SedovData, solution::SedovSolution)`.
+The solution uses the snapshot time, the total particle energy, and the ambient density and the
+median specific internal energy of the outermost 1% of the entries.
+"""
 function get_sedov_solution_from_gadget(filename::String, blast_center::Vector{Float64}=[3.0, 3.0, 3.0];
                             CRs::Bool=false, Nbins::Int64=0, Ndim::Int64=3)
 

@@ -1,3 +1,12 @@
+"""
+    SedovData
+
+Radially sorted (or binned) particle data of a Sedov blast wave from a snapshot, see
+[`get_sedov_data_from_gadget`](@ref). Pressures are `P = (γ - 1) ρ U` plus the CR pressure;
+`rho_out` and `cs_out` are the ambient density and sound speed from the outermost 1% of the
+entries, `r_shock_rho` and `r_shock_P` the radii of the density and pressure maxima, and `E`
+the total kinetic, thermal and CR energy of the particles.
+"""
 struct SedovData
 
      t::Float64
@@ -55,6 +64,14 @@ struct SedovData
     end
 end
 
+"""
+    SedovParameters(time, Etot=1.0, U_background=0.01, rho_background=1.0; Ndim=3, γ=5/3)
+
+Parameters of a Sedov-Taylor blast wave with energy `Etot` released at the origin into a uniform
+medium of density `rho_background` and specific internal energy `U_background`, at `time`.
+`Etot` is the total energy for `Ndim = 3`, the energy per unit length for `Ndim = 2` and the
+energy per unit area of both half-spaces for `Ndim = 1`.
+"""
 struct SedovParameters
     ndim::Int64
     t::Float64
@@ -78,6 +95,13 @@ struct SedovParameters
     end
 end
 
+"""
+    SedovFit
+
+Similarity solution of [`get_ideal_sedov_fit`](@ref): energy constant `alpha`, background density
+power-law index `w`, and interpolations `D`, `P`, `V` of density, pressure and velocity in units
+of their post-shock values as functions of ξ = r / R_s.
+"""
 struct SedovFit
 
     alpha::Float64
@@ -88,6 +112,11 @@ struct SedovFit
 
 end
 
+"""
+    SedovSolution
+
+Sedov-Taylor solution at the radii `r`, returned by `solve(r, ::SedovParameters)`.
+"""
 struct SedovSolution
 
     r::Vector{Float32}      # radii

@@ -2,6 +2,15 @@
 
 using Roots
 
+"""
+    SodCRParameters_noCRs(; rhol=1.0, rhor=0.125, Pl=0.0, Pr=0.0, Ul=0.0, Ur=0.0,
+                            Mach=0.0, t, x_contact=70.0, Pe_ratio=0.01, γ_th=5/3, γ_cr=4/3,
+                            thetaB=0.0, theta_crit=π/4, dsa_model=-1, xs_first_guess=4.7)
+
+Parameters of a shock tube without pre-existing CRs and with CR acceleration at the shock
+(Pfrommer et al. 2017, MNRAS 465, 4500, Appendix B). The acceleration efficiency is evaluated
+at the supplied `Mach`; `xs_first_guess` starts the iteration for the shock compression ratio.
+"""
 struct SodCRParameters_noCRs
 
     rhol::Float64
