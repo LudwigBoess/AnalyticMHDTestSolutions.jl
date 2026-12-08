@@ -52,6 +52,14 @@ module AnalyticMHDTestSolutions
     solve(x::Array{Float64,1}, par::SodCRParameters_withCRs) = solveSodShockCR_withPrepopulation(x, par=par)
     solve(x::Array{Float32,1}, par::SodCRParameters_withCRs) = solveSodShockCR_withPrepopulation(Float64.(x), par=par)
 
+    """
+        solve(x::Array{Float,1}, par::MHDRiemannParameters)
+
+    Solves an MHD shock tube exactly (regular solution).
+    """
+    solve(x::Array{Float64,1}, par::MHDRiemannParameters) = solveMHDShock(x, par=par)
+    solve(x::Array{Float32,1}, par::MHDRiemannParameters) = solveMHDShock(Float64.(x), par=par)
+
 
 
 end # module

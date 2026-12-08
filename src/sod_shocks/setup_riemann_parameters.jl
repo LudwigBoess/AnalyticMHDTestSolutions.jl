@@ -2,6 +2,7 @@ include("sod_shock.jl")
 #include("cr_sod_shock_main.jl")
 include("cr_sod_shock_noprepopulation.jl")
 include("cr_sod_shock_withprepopulation.jl")
+include("mhd_shock_tube.jl")
 
 
 """
@@ -10,8 +11,11 @@ include("cr_sod_shock_withprepopulation.jl")
                        Ul::Float64=0.0,   Ur::Float64=0.0,          # internal energy L&R
                        P_cr_l::Float64=0.0, P_cr_r::Float64=0.0,    # CR pressure L&R
                        E_cr_l::Float64=0.0, E_cr_r::Float64=0.0,    # CR energy L&R
-                       Bl::Array{Float64,1} = zeros(3),             # B-field left
-                       Br::Array{Float64,1} = zeros(3),             # B-field right
+                       Bl::AbstractVector{<:Real} = zeros(3),        # B-field left
+                       Br::AbstractVector{<:Real} = zeros(3),        # B-field right
+                       vl::AbstractVector{<:Real} = zeros(3),        # velocity left
+                       vr::AbstractVector{<:Real} = zeros(3),        # velocity right
+                       gaussian_units::Bool=false,                  # magnetic pressure B²/(8π) instead of B²/2
                        Mach::Float64=0.0,                           # target Mach number
                        t::Float64,                                  # time of the solution
                        x_contact::Float64=70.0,                     # position of the contact discontinuity along the tube
@@ -25,14 +29,19 @@ include("cr_sod_shock_withprepopulation.jl")
                        verbose::Bool=true)
 
 Wrapper function to set up parameter objects for different kinds of Riemann problems.
+A non-zero magnetic field or velocity on either side selects the exact MHD solver
+([`MHDRiemannParameters`](@ref)), which cannot be combined with CRs.
 """
 function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # density left and right (L&R)
                             Pl::Float64=0.0,   Pr::Float64=0.0,          # pressure L&R
                             Ul::Float64=0.0,   Ur::Float64=0.0,          # internal energy L&R
                             P_cr_l::Float64=0.0, P_cr_r::Float64=0.0,    # CR pressure L&R
                             E_cr_l::Float64=0.0, E_cr_r::Float64=0.0,    # CR energy L&R
-                            Bl::Array{Float64,1} = zeros(3),             # B-field left
-                            Br::Array{Float64,1} = zeros(3),             # B-field right
+                            Bl::AbstractVector{<:Real} = zeros(3),        # B-field left
+                            Br::AbstractVector{<:Real} = zeros(3),        # B-field right
+                            vl::AbstractVector{<:Real} = zeros(3),        # velocity left
+                            vr::AbstractVector{<:Real} = zeros(3),        # velocity right
+                            gaussian_units::Bool=false,                  # magnetic pressure B²/(8π) instead of B²/2
                             Mach::Float64=0.0,                           # target Mach number
                             t::Float64,                                  # time of the solution
                             x_contact::Float64=70.0,                     # position of the contact discontinuity along the tube
@@ -47,6 +56,17 @@ function RiemannParameters(;rhol::Float64=1.0, rhor::Float64=0.125,      # densi
 
 
     seed_crs = (P_cr_l != 0.0 || P_cr_r != 0.0 || E_cr_l != 0.0 || E_cr_r != 0.0)
+
+    # magnetic field or moving states -> exact MHD solver
+    if any(!iszero, Bl) || any(!iszero, Br) || any(!iszero, vl) || any(!iszero, vr)
+        (seed_crs || dsa_model != -1) && error("MHD shock tubes with CRs are not supported.")
+        if verbose
+            @info "Setting up parameters for MHD shock tube."
+        end
+        return MHDRiemannParameters(rhol=rhol, rhor=rhor, Pl=Pl, Pr=Pr, Ul=Ul, Ur=Ur,
+                                    vl=vl, vr=vr, Bl=Bl, Br=Br, t=t, x_contact=x_contact,
+                                    γ_th=γ_th, gaussian_units=gaussian_units)
+    end
 
     # only the pure hydro solver can set up the left state from a Mach number
     if Pl == 0.0 && Ul == 0.0 && (Mach == 0.0 || dsa_model != -1 || seed_crs)
