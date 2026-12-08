@@ -17,6 +17,8 @@ Three variants are available:
 | CR acceleration at the shock, no pre-existing CRs               | [`SodCRParameters_noCRs`](@ref)     | `SodCRSolution`     |
 | pre-existing CRs on either side, with or without CR acceleration | [`SodCRParameters_withCRs`](@ref)   | `SodCRSolution`     |
 
+Shock tubes with magnetic fields or moving states are solved by the exact MHD Riemann solver, see [MHD Shock Tubes](@ref).
+
 
 ## Setting up the initial conditions
 
@@ -28,8 +30,11 @@ RiemannParameters( ;rhol::Float64=1.0, rhor::Float64=0.125,      # density left 
                     Ul::Float64=0.0,   Ur::Float64=0.0,          # specific thermal energy L&R
                     P_cr_l::Float64=0.0, P_cr_r::Float64=0.0,    # CR pressure L&R
                     E_cr_l::Float64=0.0, E_cr_r::Float64=0.0,    # specific CR energy L&R
-                    Bl::Array{Float64,1} = zeros(3),             # B-field left (not used yet)
-                    Br::Array{Float64,1} = zeros(3),             # B-field right (not used yet)
+                    Bl::AbstractVector{<:Real} = zeros(3),       # B-field left (MHD solver)
+                    Br::AbstractVector{<:Real} = zeros(3),       # B-field right (MHD solver)
+                    vl::AbstractVector{<:Real} = zeros(3),       # velocity left (MHD solver)
+                    vr::AbstractVector{<:Real} = zeros(3),       # velocity right (MHD solver)
+                    gaussian_units::Bool=false,                  # magnetic pressure B²/(8π) instead of B²/2
                     Mach::Float64=0.0,                           # target Mach number
                     t::Float64,                                  # time of the solution
                     x_contact::Float64=70.0,                     # initial position of the contact discontinuity
@@ -46,6 +51,7 @@ RiemannParameters( ;rhol::Float64=1.0, rhor::Float64=0.125,      # density left 
 Each thermal state is given by its pressure `P` or its specific energy ``U = P / [(\gamma_\mathrm{th} - 1) \rho]``,
 each CR state by its pressure `P_cr` or its specific energy ``E_\mathrm{cr} = P_\mathrm{cr} / [(\gamma_\mathrm{cr} - 1) \rho]``.
 A non-zero CR pressure or energy on either side selects the solver with pre-existing CRs.
+A non-zero magnetic field or velocity on either side selects the MHD solver (see [MHD Shock Tubes](@ref)), which cannot be combined with CRs.
 
 
 ## Hydrodynamic Sod shocks

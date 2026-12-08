@@ -5,4 +5,4 @@
 
 # AnalyticMHDTestSolutions.jl
 
-Gives analytic solutions for standard Hydro and (future) MHD tests.
+Gives analytic solutions for standard hydro and MHD tests: Sod shocks with and without cosmic rays, exact MHD shock tubes and the Sedov-Taylor blast wave.

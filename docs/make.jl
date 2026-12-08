@@ -9,6 +9,7 @@ makedocs(
             "Table of Contents" => "index.md",
             "Install"           => "install.md",
             "Sod Shocks"        => "sod_shocks.md",
+            "MHD Shock Tubes"   => "mhd_shocks.md",
             "Sedov-Taylor Blastwave"   => "sedov.md",
             "Contributing"      => "contribute.md",
             "API reference"     => "api.md"
